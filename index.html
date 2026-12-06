@@ -2,342 +2,503 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0f0c" />
-  <meta name="description" content="ARMYFIT - Entrenamiento de Calistenia Militar con Planificador IA progresivo de 28 días." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ARMYFIT" />
+  <meta name="description" content="ARMYFIT - Entrenamiento de Calistenia Militar con IA progresiva de 28 días." />
   <title>ARMYFIT · Calistenia Militar IA</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #0b0f0c;
-      --bg-panel: #131a14;
-      --bg-elevated: #1b241c;
-      --border-tac: #2a372b;
+      --bg-base: #090d0a;
+      --bg-panel: #121913;
+      --border-tac: #243226;
       --accent-lime: #84cc16;
       --accent-amber: #f59e0b;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      overscroll-behavior-y: contain;
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(132, 204, 22, 0.08), transparent 35%),
-        linear-gradient(rgba(132, 204, 22, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(132, 204, 22, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px, 28px 28px;
-      color: #e6ece5;
+        radial-gradient(circle at 50% 0%, rgba(132, 204, 22, 0.12), transparent 42%),
+        linear-gradient(rgba(132, 204, 22, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(132, 204, 22, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px, 26px 26px;
+      color: #e8efe7;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    button {
+      touch-action: manipulation;
     }
     .font-hud { font-family: 'Chakra Petch', sans-serif; }
     .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
     .tac-card {
-      background-color: var(--bg-panel);
+      background: linear-gradient(180deg, rgba(22, 31, 23, 0.96), rgba(14, 20, 15, 0.98));
       border: 1px solid var(--border-tac);
-      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85);
     }
     .tac-input {
-      background-color: #0e140f;
-      border: 1px solid #2e3d30;
-      color: #f0f5ef;
+      background-color: #0b100c;
+      border: 1px solid #2b3a2d;
+      color: #f3f7f2;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .tac-input:focus {
       outline: none;
       border-color: #84cc16;
-      box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.22);
+      box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.2);
     }
     .btn-army {
-      background: linear-gradient(135deg, #65a30d, #4d7c0f);
-      color: #090d09;
+      background: linear-gradient(135deg, #84cc16, #4d7c0f);
+      color: #070a07;
       font-weight: 800;
+      box-shadow: 0 6px 20px -4px rgba(132, 204, 22, 0.45);
+      transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn-army:hover {
-      background: linear-gradient(135deg, #84cc16, #65a30d);
+    .btn-army:active {
+      transform: scale(0.96);
     }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+
+    /* Animación de entrada suave entre pestañas */
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Pulso de energía cuando el cronómetro está activo */
+    @keyframes activeGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(132, 204, 22, 0.35)); }
+      50% { filter: drop-shadow(0 0 16px rgba(132, 204, 22, 0.75)); }
+    }
+    .ring-running {
+      animation: activeGlow 1.6s ease-in-out infinite;
+    }
+
+    @keyframes restGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.35)); }
+      50% { filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.75)); }
+    }
+    .ring-resting {
+      animation: restGlow 1.6s ease-in-out infinite;
+    }
+
+    /* Escáner sutil en el monitor biomecánico */
+    @keyframes scanSweep {
+      0% { transform: translateY(-10%); opacity: 0; }
+      20% { opacity: 0.35; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(110%); opacity: 0; }
+    }
+    .hud-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #84cc16, transparent);
+      animation: scanSweep 3.2s linear infinite;
+      pointer-events: none;
+    }
+
     .day-unlocked {
-      background-color: #19221a;
-      border: 1px solid #84cc16;
+      background: linear-gradient(160deg, #1b281c, #131c14);
+      border: 1.5px solid #84cc16;
+      box-shadow: 0 4px 14px -4px rgba(132, 204, 22, 0.25);
     }
     .day-completed {
-      background-color: rgba(132, 204, 22, 0.14);
+      background: rgba(132, 204, 22, 0.14);
       border: 1px solid #65a30d;
     }
     .day-locked {
-      background-color: #101511;
-      border: 1px solid #202921;
-      opacity: 0.55;
+      background-color: #0e130f;
+      border: 1px solid #1d261e;
+      opacity: 0.5;
     }
-    /* Scrollbar sutil */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0e140f; }
-    ::-webkit-scrollbar-thumb { background: #2d3b2e; border-radius: 99px; }
+
+    .bottom-nav-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0b100c; }
+    ::-webkit-scrollbar-thumb { background: #2c3b2d; border-radius: 99px; }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-screen">
 
-  <!-- HEADER TÁCTICO -->
-  <header class="sticky top-0 z-30 bg-[#0b0f0c]/90 backdrop-blur-md border-b border-[#243025] py-3.5 px-4">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#19231a] border border-[#84cc16]/50 flex items-center justify-center text-[#84cc16] font-hud font-bold text-lg shadow-inner">
+  <!-- CANVAS DE PARTÍCULAS PARA CELEBRACIÓN -->
+  <canvas id="fxCanvas" class="fixed inset-0 z-50 pointer-events-none hidden"></canvas>
+
+  <!-- HEADER COMPACTO ESTILO APP MÓVIL -->
+  <header class="sticky top-0 z-30 bg-[#090d0a]/90 backdrop-blur-lg border-b border-[#1f2b20] px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#233224] to-[#111912] border border-[#84cc16]/60 flex items-center justify-center text-[#a3e635] font-hud font-bold text-base shadow-[0_0_15px_rgba(132,204,22,0.2)]">
           AF
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-hud text-xl sm:text-2xl font-bold tracking-wider text-white leading-none">ARMYFIT</h1>
-            <span id="headerCycleBadge" class="hidden text-[10px] font-mono-num font-bold uppercase px-2 py-0.5 rounded bg-[#84cc16]/15 text-[#a3e635] border border-[#84cc16]/40">
+            <h1 class="font-hud text-lg sm:text-xl font-bold tracking-wider text-white leading-none">ARMYFIT</h1>
+            <span id="headerCycleBadge" class="hidden text-[10px] font-mono-num font-bold uppercase px-2 py-0.5 rounded-full bg-[#84cc16]/15 text-[#a3e635] border border-[#84cc16]/40">
               CICLO 1
             </span>
           </div>
-          <p class="text-[11px] uppercase tracking-widest text-[#869688] mt-0.5">Sistema IA de Calistenia Militar · Sin Pesas</p>
+          <p id="headerSubtitle" class="text-[10px] uppercase tracking-widest text-[#7f9381] mt-0.5">Calistenia Militar IA</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="soundToggleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#182019] hover:bg-[#222d23] border border-[#2d3b2e] text-xs font-semibold text-[#cde0ce] transition">
-          🔊 Audio: ON
+      <div class="flex items-center gap-1.5">
+        <button id="voiceToggleBtn" type="button" title="Coach por voz" class="btn-press px-2.5 py-1.5 rounded-xl bg-[#151e16] border border-[#283629] text-xs font-semibold text-[#cde0ce]">
+          🗣️ <span class="hidden sm:inline">Voz:</span> <span id="voiceStateText">OFF</span>
         </button>
-        <button id="editProfileBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-[#1f2c21] hover:bg-[#2a3b2c] border border-[#3d5240] text-xs font-semibold text-[#a3e635] transition">
-          ⚙ Perfil Biométrico
+        <button id="soundToggleBtn" type="button" title="Sonido táctico" class="btn-press px-2.5 py-1.5 rounded-xl bg-[#151e16] border border-[#283629] text-xs font-semibold text-[#cde0ce]">
+          🔊 <span id="soundStateText">ON</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 mt-4 space-y-4">
 
-    <!-- PANTALLA 1: EVALUACIÓN BIOMÉTRICA IA -->
-    <section id="onboardingSection" class="tac-card rounded-2xl p-5 sm:p-8">
-      <div class="border-b border-[#253126] pb-4 mb-6">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-mono-num font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-[#84cc16]/15 text-[#a3e635] border border-[#84cc16]/30">
-          ● MÓDULO DE CALIBRACIÓN IA
+    <!-- ONBOARDING / PERFIL BIOMÉTRICO IA -->
+    <section id="onboardingSection" class="tac-card rounded-3xl p-5 sm:p-7 tab-animate">
+      <div class="border-b border-[#223023] pb-4 mb-5">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#84cc16]/15 text-[#a3e635] border border-[#84cc16]/30">
+          ● CALIBRACIÓN BIOMÉTRICA IA
         </span>
-        <h2 class="font-hud text-2xl sm:text-3xl font-bold text-white mt-3">Configura tu Perfil Táctico de 28 Días</h2>
-        <p class="text-sm text-[#98a89a] mt-1.5 max-w-2xl">
-          Nuestra IA analiza tu peso, estatura, edad y rutina laboral para construir un protocolo progresivo de calistenia militar usando <strong>solo tu peso corporal</strong>. Al finalizar los 28 días, el sistema recalibrará un nuevo plan de mayor exigencia física.
+        <h2 class="font-hud text-2xl sm:text-3xl font-bold text-white mt-2.5">Tu Plan Militar de 28 Días</h2>
+        <p class="text-xs sm:text-sm text-[#95a897] mt-1.5 leading-relaxed">
+          Diseñado para entrenar en cualquier lugar con <strong>solo tu peso corporal</strong>. Al terminar los 28 días, la IA evalúa tu rendimiento y desbloquea un nuevo ciclo más avanzado.
         </p>
       </div>
 
-      <form id="profileForm" class="space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <form id="profileForm" class="space-y-4">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
           <div>
-            <label for="inputWeight" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Peso Actual (kg)</label>
+            <label for="inputWeight" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1">Peso (kg)</label>
             <input id="inputWeight" type="number" min="35" max="230" step="0.5" required value="78"
-              class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-bold" />
+              class="tac-input w-full px-3 py-3 rounded-2xl text-base font-mono-num font-bold text-center" />
           </div>
           <div>
-            <label for="inputHeight" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Estatura (cm)</label>
+            <label for="inputHeight" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1">Altura (cm)</label>
             <input id="inputHeight" type="number" min="130" max="230" required value="175"
-              class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-bold" />
+              class="tac-input w-full px-3 py-3 rounded-2xl text-base font-mono-num font-bold text-center" />
           </div>
           <div>
-            <label for="inputAge" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Edad (años)</label>
+            <label for="inputAge" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1">Edad</label>
             <input id="inputAge" type="number" min="14" max="85" required value="28"
-              class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-bold" />
+              class="tac-input w-full px-3 py-3 rounded-2xl text-base font-mono-num font-bold text-center" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-3">
           <div>
-            <label for="inputJob" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Ocupación y Postura Diaria</label>
-            <select id="inputJob" class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold">
-              <option value="sedentary">Sedentario / Sentado todo el día (Oficina, PC, Conducción)</option>
+            <label for="inputJob" class="block text-[11px] font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Tipo de trabajo diario</label>
+            <select id="inputJob" class="tac-input w-full px-3.5 py-3 rounded-2xl text-sm font-semibold">
+              <option value="sedentary">Sentado todo el día (Oficina, PC, Conducción)</option>
               <option value="moderate" selected>Movimiento moderado / De pie parte del día</option>
-              <option value="physical">Trabajo físico constante / Alta demanda diaria</option>
+              <option value="physical">Trabajo físico constante / Alta demanda</option>
             </select>
           </div>
           <div>
-            <label for="inputActivity" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Condición Física Actual</label>
-            <select id="inputActivity" class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold">
-              <option value="beginner">Sin entrenamiento reciente (Recluta / Principiante)</option>
-              <option value="intermediate" selected>Entreno 1–2 veces por semana (Operativo / Intermedio)</option>
-              <option value="advanced">Entreno 3+ veces por semana (Comando / Avanzado)</option>
+            <label for="inputActivity" class="block text-[11px] font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Nivel físico actual</label>
+            <select id="inputActivity" class="tac-input w-full px-3.5 py-3 rounded-2xl text-sm font-semibold">
+              <option value="beginner">No entreno actualmente (Recluta / Principiante)</option>
+              <option value="intermediate" selected>Activo 1–2 veces/semana (Operativo)</option>
+              <option value="advanced">Muy activo 3+ veces/semana (Comando)</option>
             </select>
           </div>
-        </div>
-
-        <div>
-          <label for="inputGoal" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Objetivo Prioritario</label>
-          <select id="inputGoal" class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold">
-            <option value="definition" selected>Fuerza Funcional y Definición (Pecho, Hombros, Brazos y Abdomen)</option>
-            <option value="fatloss">Resistencia Metabólica y Quema de Grasa (Circuito Militar + Core)</option>
-            <option value="strength">Máxima Potencia Muscular (Progresiones de Empuje y Core Avanzado)</option>
-          </select>
+          <div>
+            <label for="inputGoal" class="block text-[11px] font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Objetivo principal</label>
+            <select id="inputGoal" class="tac-input w-full px-3.5 py-3 rounded-2xl text-sm font-semibold">
+              <option value="definition" selected>Fuerza y Definición (Pecho, Hombros, Brazos, Abs)</option>
+              <option value="fatloss">Quema de Grasa y Resistencia (Circuito Militar)</option>
+              <option value="strength">Potencia Muscular Máxima (Calistenia Avanzada)</option>
+            </select>
+          </div>
         </div>
 
         <div id="formError" class="hidden text-xs font-bold text-red-300 bg-red-950/60 border border-red-700/60 px-3.5 py-2.5 rounded-xl"></div>
 
-        <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#253126]">
-          <p class="text-xs text-[#7d8f7f]">
-            ⚡ 0% equipamiento · Protocolo progresivo · Corrección postural automática
-          </p>
-          <button type="submit" class="btn-army px-6 py-3 rounded-xl text-sm uppercase tracking-wider shadow-lg transition cursor-pointer">
-            ▶ Generar Plan Militar IA
-          </button>
-        </div>
+        <button type="submit" class="btn-army w-full py-4 rounded-2xl text-sm sm:text-base uppercase tracking-wider cursor-pointer">
+          ⚡ Crear Mi Plan ARMYFIT
+        </button>
       </form>
     </section>
 
-    <!-- PANTALLA 2: CENTRO DE MANDO (APP PRINCIPAL) -->
-    <div id="appMainSection" class="space-y-6 hidden">
+    <!-- APLICACIÓN PRINCIPAL POR PESTAÑAS MÓVILES -->
+    <div id="appMainSection" class="hidden space-y-4">
 
-      <!-- TELEMETRÍA Y RANGO DEL USUARIO -->
-      <section class="tac-card rounded-2xl p-4 sm:p-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-4 border-b border-[#253126]">
-          <div class="bg-[#0e140f] p-3 rounded-xl border border-[#222e24]">
-            <p class="text-[11px] uppercase tracking-wider text-[#7e9180] font-semibold">Rango & Ciclo</p>
-            <p id="summaryRank" class="font-hud text-base font-bold text-[#a3e635] mt-1">Recluta · Ciclo 1</p>
-          </div>
-          <div class="bg-[#0e140f] p-3 rounded-xl border border-[#222e24]">
-            <p class="text-[11px] uppercase tracking-wider text-[#7e9180] font-semibold">Biometría</p>
-            <p id="summaryBiometrics" class="font-mono-num text-sm font-bold text-white mt-1">78 kg · 175 cm · 28a</p>
-          </div>
-          <div class="bg-[#0e140f] p-3 rounded-xl border border-[#222e24]">
-            <p class="text-[11px] uppercase tracking-wider text-[#7e9180] font-semibold">Protocolo IA</p>
-            <p id="summaryLevel" class="text-sm font-bold text-white mt-1">Intermedio Operativo</p>
-          </div>
-          <div class="bg-[#0e140f] p-3 rounded-xl border border-[#222e24]">
-            <p class="text-[11px] uppercase tracking-wider text-[#7e9180] font-semibold">Densidad Diaria</p>
-            <p id="summaryTempo" class="font-mono-num text-sm font-bold text-[#f59e0b] mt-1">40s / 20s · ≤16m</p>
-          </div>
-        </div>
+      <!-- PESTAÑA 1: ENTRENAR HOY -->
+      <section id="tabWorkout" class="tab-animate space-y-4">
 
-        <!-- Diagnóstico IA -->
-        <div class="mt-4 bg-[#19231a] border border-[#324634] rounded-xl p-3.5 flex items-start gap-3">
-          <span class="text-[#84cc16] text-base mt-0.5">◈</span>
-          <p id="aiReasonBanner" class="text-xs sm:text-[13px] text-[#c7d6c8] leading-relaxed"></p>
-        </div>
-
-        <!-- Barra de Progreso del Ciclo -->
-        <div class="mt-4">
-          <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
-            <span class="font-semibold text-[#9bb09d] uppercase tracking-wider">Progreso de Misión (Ciclo Actual)</span>
-            <span id="progressText" class="font-mono-num font-bold text-[#a3e635]">0 / 28 DÍAS</span>
+        <!-- Tarjeta cuando ya completó el día seleccionado o aún no abre uno -->
+        <div id="noWorkoutCard" class="tac-card rounded-3xl p-6 text-center hidden space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-[#84cc16]/15 border border-[#84cc16]/40 flex items-center justify-center text-3xl">
+            🎖️
           </div>
-          <div class="w-full h-3 bg-[#0c110d] rounded-full overflow-hidden border border-[#253327]">
-            <div id="progressBar" class="h-full bg-gradient-to-r from-[#65a30d] to-[#a3e635] rounded-full transition-all duration-500" style="width: 0%;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL DE ENTRENAMIENTO ACTIVO -->
-      <section id="workoutPanel" class="tac-card rounded-2xl p-4 sm:p-6 hidden border-[#84cc16]/40">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#253126]">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="workoutDayBadge" class="font-mono-num text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-[#84cc16] text-[#0b0f0c]">DÍA 01</span>
-              <span id="workoutFocusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#1d2a1e] text-[#a3e635] border border-[#354c37]">Pecho · Hombros</span>
-            </div>
-            <h2 id="workoutTitle" class="font-hud text-xl sm:text-2xl font-bold text-white mt-2">Empuje Superior Táctico</h2>
-            <p id="workoutSubtitle" class="text-xs sm:text-sm text-[#8d9f8f] font-mono-num mt-0.5">3 Rondas · 40s ON / 20s OFF</p>
+            <h2 class="font-hud text-2xl font-bold text-white">¡Misión del Día Completada!</h2>
+            <p class="text-xs sm:text-sm text-[#95a897] mt-1">Excelente disciplina. Tu progreso ha sido registrado en tu hoja de servicio.</p>
           </div>
-          <button id="closeWorkoutBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-[#2f3e30] text-[#9eb0a0] hover:bg-[#1f2920] hover:text-white transition">
-            ✕ Minimizar
-          </button>
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+            <button id="goNextDayBtn" type="button" class="btn-army px-6 py-3.5 rounded-2xl text-sm uppercase tracking-wider cursor-pointer">
+              ▶ Ir al Siguiente Día
+            </button>
+            <button id="openMatrixFromEmptyBtn" type="button" class="btn-press px-5 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[#182219] border border-[#2b3b2c] text-[#cde0ce] cursor-pointer">
+              Ver Plan 28 Días
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-5 items-center">
-          <!-- MONITOR BIOMECÁNICO SVG -->
-          <div class="bg-[#0d120e] rounded-2xl p-4 sm:p-5 border border-[#253327] flex flex-col items-center">
-            <div class="w-full flex items-center justify-between text-xs font-mono-num font-bold mb-2">
-              <span id="phaseBadge" class="px-2.5 py-0.5 rounded bg-[#84cc16] text-[#090d09]">EJERCICIO</span>
-              <span id="roundCounter" class="text-[#9bb09d]">RONDA 1 / 3</span>
+        <!-- Reproductor Activo Optimizado para Móvil -->
+        <div id="workoutPanel" class="tac-card rounded-3xl p-4 sm:p-5 space-y-4 border-[#84cc16]/35">
+          <!-- Cabecera compacta del día -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="workoutDayBadge" class="font-mono-num text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#84cc16] text-[#070a07]">DÍA 01</span>
+                <span id="workoutFocusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#1a271b] text-[#a3e635] border border-[#304632]">Pecho · Hombros</span>
+              </div>
+              <h2 id="workoutTitle" class="font-hud text-xl sm:text-2xl font-bold text-white mt-1.5 leading-tight">Empuje Superior</h2>
+              <p id="workoutSubtitle" class="text-[11px] sm:text-xs text-[#899d8b] font-mono-num mt-0.5">3 Rondas · 40s ON / 20s OFF · 12 min</p>
             </div>
-
-            <svg id="exerciseSvg" viewBox="0 0 200 175" class="w-full max-w-[280px] h-52 select-none" aria-label="Simulador digital de ejercicio">
-              <!-- Rejilla de fondo HUD -->
-              <line x1="16" y1="158" x2="184" y2="158" stroke="#3c4f3e" stroke-width="2.5" stroke-linecap="round" />
-              <line x1="20" y1="40" x2="180" y2="40" stroke="#1b251c" stroke-width="1" stroke-dasharray="4 4" />
-              <line x1="20" y1="100" x2="180" y2="100" stroke="#1b251c" stroke-width="1" stroke-dasharray="4 4" />
-              <!-- Sombra -->
-              <ellipse id="figShadow" cx="100" cy="160" rx="34" ry="3.5" fill="#1b261c" />
-              <!-- Piernas -->
-              <line id="legL1" x1="100" y1="98" x2="88" y2="128" stroke="#4d6b4f" stroke-width="8" stroke-linecap="round" />
-              <line id="legL2" x1="88" y1="128" x2="84" y2="158" stroke="#4d6b4f" stroke-width="7" stroke-linecap="round" />
-              <line id="legR1" x1="100" y1="98" x2="112" y2="128" stroke="#84cc16" stroke-width="8" stroke-linecap="round" />
-              <line id="legR2" x1="112" y1="128" x2="116" y2="158" stroke="#84cc16" stroke-width="7" stroke-linecap="round" />
-              <!-- Torso -->
-              <line id="torso" x1="100" y1="56" x2="100" y2="98" stroke="#d9f99d" stroke-width="11" stroke-linecap="round" />
-              <!-- Brazos -->
-              <line id="armL1" x1="100" y1="56" x2="78" y2="42" stroke="#4d6b4f" stroke-width="6.5" stroke-linecap="round" />
-              <line id="armL2" x1="78" y1="42" x2="90" y2="34" stroke="#4d6b4f" stroke-width="6" stroke-linecap="round" />
-              <line id="armR1" x1="100" y1="56" x2="122" y2="42" stroke="#a3e635" stroke-width="6.5" stroke-linecap="round" />
-              <line id="armR2" x1="122" y1="42" x2="110" y2="34" stroke="#a3e635" stroke-width="6" stroke-linecap="round" />
-              <!-- Cabeza -->
-              <circle id="head" cx="100" cy="36" r="10.5" fill="#ecfccb" stroke="#84cc16" stroke-width="2" />
-            </svg>
-
-            <h3 id="exerciseNameDisplay" class="font-hud text-lg font-bold text-white text-center mt-1">Flexiones Estándar</h3>
-            <p id="exerciseMusclesDisplay" class="text-[11px] font-mono-num uppercase tracking-wider text-[#84cc16] mt-0.5 text-center">Pecho · Hombros · Tríceps</p>
-            <p id="exerciseTipDisplay" class="text-xs text-[#9cb09e] text-center mt-2 max-w-sm leading-relaxed"></p>
+            <span id="roundCounter" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-xl bg-[#0c110d] border border-[#243226] text-[#a3e635] shrink-0">
+              R1 / 3
+            </span>
           </div>
 
-          <!-- TEMPORIZADOR CIRCULAR Y LISTA DE EJERCICIOS -->
-          <div class="flex flex-col justify-between space-y-4">
-            <div class="bg-[#0d120e] rounded-2xl p-5 border border-[#253327] flex flex-col items-center">
-              <div class="relative w-36 h-36 flex items-center justify-center">
+          <!-- Monitor Biomecánico + Temporizador integrados para caber en la pantalla del teléfono -->
+          <div class="relative overflow-hidden bg-[#0a0f0b] rounded-2xl p-3.5 sm:p-4 border border-[#223023]">
+            <div class="hud-scanline"></div>
+
+            <div class="flex items-center justify-between mb-1">
+              <span id="phaseBadge" class="font-mono-num text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#84cc16] text-[#070a07]">
+                EJERCICIO
+              </span>
+              <span id="exerciseStepBadge" class="font-mono-num text-[11px] text-[#859987]">
+                Ejercicio 1 / 4
+              </span>
+            </div>
+
+            <!-- SVG del Soldado con Articulaciones Luminosas -->
+            <div class="flex flex-col items-center">
+              <svg id="exerciseSvg" viewBox="0 0 200 170" class="w-full max-w-[260px] h-40 sm:h-48 select-none">
+                <defs>
+                  <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="2.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <line x1="14" y1="156" x2="186" y2="156" stroke="#364a38" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="24" y1="44" x2="176" y2="44" stroke="#182219" stroke-width="1" stroke-dasharray="4 4" />
+                <line x1="24" y1="100" x2="176" y2="100" stroke="#182219" stroke-width="1" stroke-dasharray="4 4" />
+                <ellipse id="figShadow" cx="100" cy="158" rx="34" ry="3.5" fill="#182319" />
+
+                <!-- Piernas -->
+                <line id="legL1" x1="100" y1="98" x2="88" y2="128" stroke="#48664a" stroke-width="8" stroke-linecap="round" />
+                <line id="legL2" x1="88" y1="128" x2="84" y2="156" stroke="#48664a" stroke-width="7" stroke-linecap="round" />
+                <line id="legR1" x1="100" y1="98" x2="112" y2="128" stroke="#84cc16" stroke-width="8" stroke-linecap="round" />
+                <line id="legR2" x1="112" y1="128" x2="116" y2="156" stroke="#84cc16" stroke-width="7" stroke-linecap="round" />
+
+                <!-- Torso -->
+                <line id="torso" x1="100" y1="56" x2="100" y2="98" stroke="#dcfce7" stroke-width="11" stroke-linecap="round" />
+
+                <!-- Brazos -->
+                <line id="armL1" x1="100" y1="56" x2="78" y2="42" stroke="#48664a" stroke-width="6.5" stroke-linecap="round" />
+                <line id="armL2" x1="78" y1="42" x2="90" y2="34" stroke="#48664a" stroke-width="6" stroke-linecap="round" />
+                <line id="armR1" x1="100" y1="56" x2="122" y2="42" stroke="#a3e635" stroke-width="6.5" stroke-linecap="round" />
+                <line id="armR2" x1="122" y1="42" x2="110" y2="34" stroke="#a3e635" stroke-width="6" stroke-linecap="round" />
+
+                <!-- Nodos articulares HUD -->
+                <circle id="j_shoulder" cx="100" cy="56" r="3.5" fill="#ecfccb" filter="url(#neonGlow)" />
+                <circle id="j_hip" cx="100" cy="98" r="3.5" fill="#bef264" />
+                <circle id="j_elbowR" cx="122" cy="42" r="3" fill="#a3e635" filter="url(#neonGlow)" />
+                <circle id="j_kneeR" cx="112" cy="128" r="3" fill="#a3e635" />
+
+                <!-- Cabeza -->
+                <circle id="head" cx="100" cy="36" r="10.5" fill="#ecfccb" stroke="#84cc16" stroke-width="2" filter="url(#neonGlow)" />
+              </svg>
+
+              <h3 id="exerciseNameDisplay" class="font-hud text-lg sm:text-xl font-bold text-white text-center leading-tight">Flexiones Estándar</h3>
+              <p id="exerciseMusclesDisplay" class="text-[11px] font-mono-num uppercase tracking-wider text-[#84cc16] mt-0.5 text-center">Pecho · Hombros</p>
+              <p id="exerciseTipDisplay" class="text-xs text-[#9cb09e] text-center mt-1.5 max-w-md leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Bloque del Temporizador y Controles Grandes para Pulgar -->
+          <div class="bg-[#0a0f0b] rounded-2xl p-4 border border-[#223023] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="timerRingWrapper" class="relative w-24 h-24 shrink-0 flex items-center justify-center">
                 <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="52" stroke="#1d281e" stroke-width="8" fill="none" />
-                  <circle id="timerRing" cx="60" cy="60" r="52" stroke="#84cc16" stroke-width="8" fill="none"
+                  <circle cx="60" cy="60" r="52" stroke="#1b261c" stroke-width="9" fill="none" />
+                  <circle id="timerRing" cx="60" cy="60" r="52" stroke="#84cc16" stroke-width="9" fill="none"
                     stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" class="transition-all duration-300" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span class="text-[10px] font-mono-num uppercase tracking-widest text-[#7c8f7e]">TIEMPO</span>
-                  <span id="timerDisplay" class="font-mono-num text-3xl font-extrabold text-white tabular-nums">00:40</span>
+                  <span id="timerDisplay" class="font-mono-num text-2xl font-extrabold text-white tabular-nums">00:40</span>
                 </div>
               </div>
-
-              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4 w-full">
-                <button id="toggleTimerBtn" type="button" class="btn-army px-5 py-2.5 rounded-xl text-sm uppercase tracking-wider shadow cursor-pointer transition">
-                  ▶ Iniciar
-                </button>
-                <button id="nextStepBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-[#324233] bg-[#172018] text-[#cfe0d0] hover:bg-[#222f23] cursor-pointer transition">
-                  ⏭ Saltar
-                </button>
-                <button id="completeDayBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#1d3b20] border border-[#4d7c0f] text-[#bef264] hover:bg-[#274e2a] cursor-pointer transition">
-                  ✓ Finalizar Día
-                </button>
+              <div class="text-left">
+                <p class="text-[10px] font-mono-num uppercase tracking-widest text-[#7c907e]">CONTROL DE SERIE</p>
+                <p id="timerStatusHint" class="text-xs sm:text-sm font-semibold text-[#dce6dd] mt-0.5">Pulsa Iniciar cuando estés en posición</p>
               </div>
             </div>
 
-            <div>
-              <p class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-[#7e9180] mb-2">
-                Secuencia de hoy (pulsa para previsualizar técnica):
-              </p>
-              <div id="dayExerciseList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+            <div class="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto">
+              <button id="toggleTimerBtn" type="button" class="btn-army col-span-2 sm:col-span-1 px-5 py-3.5 rounded-2xl text-sm uppercase tracking-wider cursor-pointer">
+                ▶ Iniciar
+              </button>
+              <button id="nextStepBtn" type="button" class="btn-press px-3.5 py-3.5 rounded-2xl text-xs font-bold uppercase border border-[#2e3e2f] bg-[#161f17] text-[#d5e5d6] cursor-pointer">
+                ⏭ Saltar
+              </button>
+              <button id="completeDayBtn" type="button" class="btn-press col-span-3 sm:col-span-1 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[#1a341d] border border-[#4d7c0f] text-[#bef264] cursor-pointer">
+                ✓ Completar Día
+              </button>
             </div>
+          </div>
+
+          <!-- Lista Táctil de Ejercicios del Día -->
+          <div>
+            <p class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-[#7e9180] mb-2">
+              Secuencia de hoy (toca un ejercicio para ver la técnica):
+            </p>
+            <div id="dayExerciseList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
           </div>
         </div>
       </section>
 
-      <!-- MATRIZ DE 28 DÍAS -->
-      <section class="tac-card rounded-2xl p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="font-hud text-lg sm:text-xl font-bold text-white">Matriz de Operaciones · 28 Días</h2>
-            <p class="text-xs text-[#899b8b]">Alternancia inteligente de grupos musculares para hipertrofia funcional, definición y recuperación.</p>
+      <!-- PESTAÑA 2: PLAN 28 DÍAS -->
+      <section id="tabPlan" class="hidden tab-animate space-y-4">
+        <div class="tac-card rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-hud text-xl font-bold text-white">Plan Táctico · 28 Días</h2>
+              <p class="text-xs text-[#899b8b]">Alternancia muscular inteligente para definir sin sobrecarga.</p>
+            </div>
+            <span id="progressText" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-xl bg-[#84cc16]/15 text-[#a3e635] border border-[#84cc16]/30">
+              0 / 28
+            </span>
           </div>
-          <button id="resetProgressBtn" type="button" class="text-xs font-semibold text-amber-400/80 hover:text-amber-300 underline cursor-pointer">
-            Reiniciar Ciclo Actual
-          </button>
-        </div>
 
-        <div id="daysGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5"></div>
+          <!-- Barra de Progreso -->
+          <div class="w-full h-3 bg-[#0a0f0b] rounded-full overflow-hidden border border-[#223023]">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-[#65a30d] to-[#a3e635] rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+
+          <!-- Filtros de Semana para que en móvil sea comodísimo -->
+          <div id="weekFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button data-week="all" type="button" class="week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#84cc16] text-[#070a07] shrink-0">Todos</button>
+            <button data-week="1" type="button" class="week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161f17] text-[#9eb2a0] border border-[#263527] shrink-0">Sem 1</button>
+            <button data-week="2" type="button" class="week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161f17] text-[#9eb2a0] border border-[#263527] shrink-0">Sem 2</button>
+            <button data-week="3" type="button" class="week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161f17] text-[#9eb2a0] border border-[#263527] shrink-0">Sem 3</button>
+            <button data-week="4" type="button" class="week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161f17] text-[#9eb2a0] border border-[#263527] shrink-0">Sem 4</button>
+          </div>
+
+          <div id="daysGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: PERFIL Y DIAGNÓSTICO IA -->
+      <section id="tabProfile" class="hidden tab-animate space-y-4">
+        <div class="tac-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#223023] pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#84cc16]/15 border border-[#84cc16]/50 flex items-center justify-center text-2xl">
+                🎖️
+              </div>
+              <div>
+                <p class="text-[10px] font-mono-num uppercase tracking-widest text-[#879b89]">RANGO ACTUAL</p>
+                <h2 id="summaryRank" class="font-hud text-xl font-bold text-[#a3e635]">Recluta · Ciclo 1</h2>
+              </div>
+            </div>
+            <button id="editProfileBtn" type="button" class="btn-press px-3.5 py-2 rounded-xl bg-[#1a251b] border border-[#324634] text-xs font-bold text-[#a3e635] cursor-pointer">
+              ✎ Editar Datos
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="bg-[#0b100c] p-3 rounded-2xl border border-[#202d21]">
+              <p class="text-[10px] uppercase tracking-wider text-[#7e9180] font-semibold">Biometría</p>
+              <p id="summaryBiometrics" class="font-mono-num text-sm font-bold text-white mt-1">78 kg · 175 cm</p>
+            </div>
+            <div class="bg-[#0b100c] p-3 rounded-2xl border border-[#202d21]">
+              <p class="text-[10px] uppercase tracking-wider text-[#7e9180] font-semibold">Protocolo IA</p>
+              <p id="summaryLevel" class="text-xs sm:text-sm font-bold text-white mt-1">Fase I</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-[#0b100c] p-3 rounded-2xl border border-[#202d21]">
+              <p class="text-[10px] uppercase tracking-wider text-[#7e9180] font-semibold">Ritmo Diario</p>
+              <p id="summaryTempo" class="font-mono-num text-sm font-bold text-[#f59e0b] mt-1">40s / 20s</p>
+            </div>
+          </div>
+
+          <div class="bg-[#162017] border border-[#2d402f] rounded-2xl p-4 flex items-start gap-3">
+            <span class="text-[#84cc16] text-lg leading-none mt-0.5">◈</span>
+            <div>
+              <p class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-[#a3e635] mb-1">Análisis Inteligente ARMYFIT</p>
+              <p id="aiReasonBanner" class="text-xs sm:text-sm text-[#c7d6c8] leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#223023]">
+            <p class="text-[11px] text-[#7c907e]">Tus datos y avance se guardan localmente en este dispositivo.</p>
+            <button id="resetProgressBtn" type="button" class="text-xs font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer">
+              Reiniciar Ciclo Actual
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   </main>
 
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (ESTILO APP MÓVIL) -->
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b100c]/95 backdrop-blur-xl border-t border-[#223023] bottom-nav-safe">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-1 px-2 pt-1.5">
+      <button data-tab="workout" type="button" class="nav-tab-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#a3e635] bg-[#182419]">
+        <span class="text-lg leading-none">⚡</span>
+        <span class="text-[11px] font-bold mt-1">Entrenar</span>
+      </button>
+      <button data-tab="plan" type="button" class="nav-tab-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#839685]">
+        <span class="text-lg leading-none">📅</span>
+        <span class="text-[11px] font-bold mt-1">Plan 28D</span>
+      </button>
+      <button data-tab="profile" type="button" class="nav-tab-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#839685]">
+        <span class="text-lg leading-none">🎖️</span>
+        <span class="text-[11px] font-bold mt-1">Perfil IA</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- MODAL DE ASCENSO Y NUEVO PLAN IA AL COMPLETAR LOS 28 DÍAS -->
-  <div id="cycleCompleteModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="tac-card rounded-2xl max-w-lg w-full p-6 border-[#84cc16] space-y-5">
-      <div class="text-center border-b border-[#263427] pb-4">
-        <span class="inline-block text-[11px] font-mono-num font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#84cc16]/20 text-[#a3e635] border border-[#84cc16]/40">
+  <div id="cycleCompleteModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="tac-card rounded-3xl max-w-md w-full p-6 border-[#84cc16] space-y-5 tab-animate">
+      <div class="text-center border-b border-[#253326] pb-4">
+        <span class="inline-block text-[10px] font-mono-num font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#84cc16]/20 text-[#a3e635] border border-[#84cc16]/40">
           ★ MISIÓN DE 28 DÍAS CUMPLIDA ★
         </span>
-        <h2 class="font-hud text-2xl font-bold text-white mt-3">¡Has completado el Ciclo <span id="completedCycleNum">1</span>!</h2>
-        <p class="text-sm text-[#9eb0a0] mt-1">
-          Tu cuerpo ha desarrollado mayor capacidad neuromuscular. La IA está lista para ascenderte de rango y generar un plan <strong>más avanzado</strong>.
+        <h2 class="font-hud text-2xl font-bold text-white mt-3">¡Ciclo <span id="completedCycleNum">1</span> Superado!</h2>
+        <p class="text-xs sm:text-sm text-[#9eb0a0] mt-1">
+          Tu cuerpo ya soporta mayor carga. La IA te ascenderá de rango y generará un plan más avanzado.
         </p>
       </div>
 
@@ -345,32 +506,23 @@
         <div>
           <label for="nextCycleWeight" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">Actualiza tu peso actual (kg)</label>
           <input id="nextCycleWeight" type="number" min="35" max="230" step="0.5" required
-            class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-bold" />
+            class="tac-input w-full px-3.5 py-3 rounded-2xl text-base font-mono-num font-bold text-center" />
         </div>
 
         <div>
-          <label for="nextCycleFeedback" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">¿Cómo sentiste el entrenamiento de este mes?</label>
-          <select id="nextCycleFeedback" class="tac-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold">
-            <option value="easy">Lo dominé fácil · Quiero un salto fuerte de dificultad</option>
-            <option value="optimal" selected>Exigente pero cumplible · Subir intensidad progresivamente</option>
-            <option value="hard">Muy duro · Consolidar nivel con ligera mejora</option>
+          <label for="nextCycleFeedback" class="block text-xs font-bold uppercase tracking-wider text-[#9db09f] mb-1.5">¿Cómo sentiste este mes?</label>
+          <select id="nextCycleFeedback" class="tac-input w-full px-3.5 py-3 rounded-2xl text-sm font-semibold">
+            <option value="easy">Fácil · Quiero un salto fuerte de dificultad</option>
+            <option value="optimal" selected>Óptimo · Subir intensidad progresivamente</option>
+            <option value="hard">Muy duro · Consolidar nivel con ajuste suave</option>
           </select>
         </div>
 
-        <div class="bg-[#0d120e] rounded-xl p-3.5 border border-[#253327] text-xs text-[#b7c7b8]">
-          <p class="font-bold text-[#a3e635] mb-1">Ajustes automáticos para el próximo ciclo:</p>
-          <ul class="list-disc list-inside space-y-1">
-            <li>Progresiones de mayor palanca (menos apoyo, más carga corporal).</li>
-            <li>Incremento en tiempo bajo tensión o reducción de descansos.</li>
-            <li>Nuevo rango militar asignado en tu hoja de servicio.</li>
-          </ul>
-        </div>
-
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button id="closeModalBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold border border-[#2f3e30] text-[#9eb0a0] hover:text-white">
-            Más tarde
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="closeModalBtn" type="button" class="px-4 py-3 rounded-2xl text-xs font-bold border border-[#2f3e30] text-[#9eb0a0]">
+            Luego
           </button>
-          <button type="submit" class="btn-army px-5 py-2.5 rounded-xl text-sm uppercase tracking-wider shadow cursor-pointer">
+          <button type="submit" class="btn-army flex-1 py-3 rounded-2xl text-sm uppercase tracking-wider cursor-pointer">
             ⚡ Generar Ciclo Avanzado
           </button>
         </div>
@@ -390,132 +542,131 @@
       "Élite Militar"
     ];
 
-    // Biblioteca ampliada de Calistenia Militar sin equipo + Postura
     const EXERCISES = {
       knee_pushups: {
         name: "Flexiones en Rodillas",
         muscles: "Pecho · Hombros · Tríceps (Base)",
-        tip: "Apoya rodillas, abdomen firme y desciende el pecho en 2 segundos controlando el codo a 45°.",
+        tip: "Apoya rodillas, abdomen firme y baja el pecho en 2 segundos manteniendo codos a 45°.",
         poses: [
-          { head:[154,114], shoulder:[138,122], hip:[88,136], elbowL:[138,140], handL:[138,158], elbowR:[134,140], handR:[134,158], kneeL:[56,158], footL:[34,142], kneeR:[56,158], footR:[34,142] },
-          { head:[156,136], shoulder:[140,144], hip:[88,148], elbowL:[122,142], handL:[138,158], elbowR:[120,142], handR:[134,158], kneeL:[56,158], footL:[34,142], kneeR:[56,158], footR:[34,142] }
+          { head:[154,114], shoulder:[138,122], hip:[88,136], elbowL:[138,140], handL:[138,156], elbowR:[134,140], handR:[134,156], kneeL:[56,156], footL:[34,140], kneeR:[56,156], footR:[34,140] },
+          { head:[156,134], shoulder:[140,142], hip:[88,146], elbowL:[122,140], handL:[138,156], elbowR:[120,140], handR:[134,156], kneeL:[56,156], footL:[34,140], kneeR:[56,156], footR:[34,140] }
         ]
       },
       pushups: {
         name: "Flexiones Militares",
         muscles: "Pecho · Hombros · Tríceps · Core",
-        tip: "Cuerpo en tabla rígida, codos a 45° hacia atrás y empuja explosivamente exhalando.",
+        tip: "Cuerpo recto en tabla rígida, codos a 45° hacia atrás y empuja fuerte exhalando.",
         poses: [
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] },
-          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[122,138], handL:[138,158], elbowR:[120,138], handR:[134,158], kneeL:[56,152], footL:[30,158], kneeR:[56,152], footR:[30,158] }
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] },
+          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[122,138], handL:[138,156], elbowR:[120,138], handR:[134,156], kneeL:[56,152], footL:[30,156], kneeR:[56,152], footR:[30,156] }
         ]
       },
       wide_pushups: {
         name: "Flexiones Abiertas",
         muscles: "Pectoral Externo · Deltoides",
-        tip: "Manos más anchas que los hombros para enfatizar la amplitud del pectoral.",
+        tip: "Manos más anchas que los hombros para aislar y definir el pectoral.",
         poses: [
-          { head:[154,106], shoulder:[138,114], hip:[84,128], elbowL:[144,136], handL:[146,158], elbowR:[130,136], handR:[130,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] },
-          { head:[156,134], shoulder:[140,142], hip:[84,146], elbowL:[148,136], handL:[146,158], elbowR:[124,136], handR:[130,158], kneeL:[56,152], footL:[30,158], kneeR:[56,152], footR:[30,158] }
+          { head:[154,106], shoulder:[138,114], hip:[84,128], elbowL:[144,136], handL:[146,156], elbowR:[130,136], handR:[130,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] },
+          { head:[156,134], shoulder:[140,142], hip:[84,146], elbowL:[148,136], handL:[146,156], elbowR:[124,136], handR:[130,156], kneeL:[56,152], footL:[30,156], kneeR:[56,152], footR:[30,156] }
         ]
       },
       diamond_pushups: {
         name: "Flexiones Diamante",
         muscles: "Tríceps (Brazos) · Pecho Interno",
-        tip: "Junta pulgares e índices bajo el esternón; bloquea el core al bajar y subir.",
+        tip: "Junta pulgares e índices bajo el pecho; bloquea el abdomen al bajar y subir.",
         poses: [
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[134,135], handL:[132,158], elbowR:[134,135], handR:[132,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] },
-          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[116,138], handL:[132,158], elbowR:[116,138], handR:[132,158], kneeL:[56,152], footL:[30,158], kneeR:[56,152], footR:[30,158] }
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[134,135], handL:[132,156], elbowR:[134,135], handR:[132,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] },
+          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[116,138], handL:[132,156], elbowR:[116,138], handR:[132,156], kneeL:[56,152], footL:[30,156], kneeR:[56,152], footR:[30,156] }
         ]
       },
       explosive_pushups: {
         name: "Flexiones Explosivas",
-        muscles: "Potencia de Pecho · Tríceps · Hombros",
-        tip: "Baja controlado y empuja con máxima velocidad hasta despegar ligeramente las manos del suelo.",
+        muscles: "Potencia Pecho · Tríceps · Hombros",
+        tip: "Baja controlado y empuja con máxima potencia hasta despegar ligeramente las manos.",
         poses: [
-          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[122,138], handL:[138,158], elbowR:[120,138], handR:[134,158], kneeL:[56,152], footL:[30,158], kneeR:[56,152], footR:[30,158] },
-          { head:[152,82], shoulder:[136,92], hip:[84,122], elbowL:[136,118], handL:[136,138], elbowR:[132,118], handR:[132,138], kneeL:[56,140], footL:[30,158], kneeR:[56,140], footR:[30,158] }
+          { head:[156,132], shoulder:[140,140], hip:[84,146], elbowL:[122,138], handL:[138,156], elbowR:[120,138], handR:[134,156], kneeL:[56,152], footL:[30,156], kneeR:[56,152], footR:[30,156] },
+          { head:[152,82], shoulder:[136,92], hip:[84,122], elbowL:[136,118], handL:[136,138], elbowR:[132,118], handR:[132,138], kneeL:[56,140], footL:[30,156], kneeR:[56,140], footR:[30,156] }
         ]
       },
       pike_pushups: {
         name: "Flexiones en Pica",
         muscles: "Hombros (Deltoides) · Tríceps",
-        tip: "Eleva la cadera en V invertida y lleva la cabeza adelante entre las manos.",
+        tip: "Cadera alta en V invertida y lleva la cabeza adelante entre las manos.",
         poses: [
-          { head:[122,92], shoulder:[114,76], hip:[86,44], elbowL:[128,116], handL:[140,158], elbowR:[124,116], handR:[136,158], kneeL:[64,102], footL:[42,158], kneeR:[64,102], footR:[42,158] },
-          { head:[138,134], shoulder:[126,112], hip:[88,52], elbowL:[116,132], handL:[140,158], elbowR:[112,132], handR:[136,158], kneeL:[64,106], footL:[42,158], kneeR:[64,106], footR:[42,158] }
+          { head:[122,92], shoulder:[114,76], hip:[86,44], elbowL:[128,116], handL:[140,156], elbowR:[124,116], handR:[136,156], kneeL:[64,102], footL:[42,156], kneeR:[64,102], footR:[42,156] },
+          { head:[138,134], shoulder:[126,112], hip:[88,52], elbowL:[116,132], handL:[140,156], elbowR:[112,132], handR:[136,156], kneeL:[64,106], footL:[42,156], kneeR:[64,106], footR:[42,156] }
         ]
       },
       tricep_dips: {
         name: "Fondos de Tríceps",
         muscles: "Brazos (Tríceps) · Hombro Anterior",
-        tip: "Dedos mirando hacia tus talones; dobla los codos hacia atrás sin encoger los hombros.",
+        tip: "Dedos hacia tus talones; dobla los codos hacia atrás sin encoger los hombros.",
         poses: [
-          { head:[72,82], shoulder:[74,100], hip:[94,128], elbowL:[66,128], handL:[62,158], elbowR:[70,128], handR:[66,158], kneeL:[124,118], footL:[144,158], kneeR:[124,118], footR:[144,158] },
-          { head:[70,98], shoulder:[72,116], hip:[94,148], elbowL:[50,136], handL:[62,158], elbowR:[54,136], handR:[66,158], kneeL:[126,122], footL:[144,158], kneeR:[126,122], footR:[144,158] }
+          { head:[72,82], shoulder:[74,100], hip:[94,128], elbowL:[66,128], handL:[62,156], elbowR:[70,128], handR:[66,156], kneeL:[124,118], footL:[144,156], kneeR:[124,118], footR:[144,156] },
+          { head:[70,98], shoulder:[72,116], hip:[94,146], elbowL:[50,136], handL:[62,156], elbowR:[54,136], handR:[66,156], kneeL:[126,122], footL:[144,156], kneeR:[126,122], footR:[144,156] }
         ]
       },
       shoulder_taps: {
         name: "Toques de Hombro en Plancha",
-        muscles: "Hombros · Estabilidad del Core",
-        tip: "Pies ligeramente separados; evita que la cadera rote al levantar cada mano.",
+        muscles: "Hombros · Estabilidad Core",
+        tip: "Pies algo separados; evita que la cadera se balancee al tocar cada hombro.",
         poses: [
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] },
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[148,128], handL:[136,112], elbowR:[134,135], handR:[134,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] }
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] },
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[148,128], handL:[136,112], elbowR:[134,135], handR:[134,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] }
         ]
       },
       commando_planks: {
         name: "Plancha Comando",
         muscles: "Hombros · Tríceps · Core Táctico",
-        tip: "Alterna bajar a antebrazos y subir a plancha alta manteniendo el tronco rígido.",
+        tip: "Alterna bajar a antebrazos y subir a plancha alta manteniendo el tronco firme.",
         poses: [
-          { head:[154,118], shoulder:[138,124], hip:[84,132], elbowL:[138,155], handL:[158,158], elbowR:[134,155], handR:[154,158], kneeL:[56,145], footL:[30,158], kneeR:[56,145], footR:[30,158] },
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] }
+          { head:[154,118], shoulder:[138,124], hip:[84,132], elbowL:[138,153], handL:[158,156], elbowR:[134,153], handR:[154,156], kneeL:[56,145], footL:[30,156], kneeR:[56,145], footR:[30,156] },
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] }
         ]
       },
       superman: {
-        name: "Extensiones Superman (Postura)",
-        muscles: "Espalda Baja · Trapecio · Glúteos",
-        tip: "Ideal si trabajas sentado: eleva pecho y piernas suavemente apretando la espalda 1 segundo.",
+        name: "Extensiones Superman",
+        muscles: "Espalda Baja · Postura · Glúteos",
+        tip: "Clave si pasas horas sentado: eleva pecho y piernas suavemente apretando la espalda.",
         poses: [
-          { head:[148,144], shoulder:[132,148], hip:[82,150], elbowL:[156,148], handL:[178,150], elbowR:[156,150], handR:[176,152], kneeL:[54,152], footL:[24,154], kneeR:[54,154], footR:[24,156] },
+          { head:[148,144], shoulder:[132,148], hip:[82,150], elbowL:[156,148], handL:[178,150], elbowR:[156,150], handR:[176,152], kneeL:[54,152], footL:[24,154], kneeR:[54,154], footR:[24,155] },
           { head:[148,128], shoulder:[132,136], hip:[82,150], elbowL:[156,126], handL:[178,118], elbowR:[154,128], handR:[176,122], kneeL:[54,140], footL:[24,126], kneeR:[54,142], footR:[24,128] }
         ]
       },
       crunches: {
         name: "Crunches Abdominales",
         muscles: "Abdomen Superior",
-        tip: "Zona lumbar pegada al suelo; eleva escápulas contrayendo el recto abdominal sin tirar del cuello.",
+        tip: "Zona lumbar pegada al suelo; sube los hombros contrayendo sin jalar el cuello.",
         poses: [
-          { head:[42,146], shoulder:[58,150], hip:[96,152], elbowL:[54,134], handL:[42,140], elbowR:[58,134], handR:[44,140], kneeL:[128,116], footL:[148,158], kneeR:[128,116], footR:[148,158] },
-          { head:[84,104], shoulder:[82,120], hip:[96,152], elbowL:[98,112], handL:[86,104], elbowR:[102,112], handR:[88,104], kneeL:[128,116], footL:[148,158], kneeR:[128,116], footR:[148,158] }
+          { head:[42,144], shoulder:[58,148], hip:[96,150], elbowL:[54,132], handL:[42,138], elbowR:[58,132], handR:[44,138], kneeL:[128,116], footL:[148,156], kneeR:[128,116], footR:[148,156] },
+          { head:[84,104], shoulder:[82,120], hip:[96,150], elbowL:[98,112], handL:[86,104], elbowR:[102,112], handR:[88,104], kneeL:[128,116], footL:[148,156], kneeR:[128,116], footR:[148,156] }
         ]
       },
       leg_raises: {
         name: "Elevaciones de Piernas",
         muscles: "Abdomen Inferior · Flexores",
-        tip: "Manos bajo glúteos para proteger lumbares; baja las piernas lento sin tocar el suelo.",
+        tip: "Manos bajo glúteos para cuidar lumbares; baja piernas lento sin tocar el suelo.",
         poses: [
-          { head:[34,146], shoulder:[52,148], hip:[96,152], elbowL:[66,152], handL:[86,154], elbowR:[66,152], handR:[86,154], kneeL:[132,150], footL:[168,148], kneeR:[132,150], footR:[168,148] },
-          { head:[34,146], shoulder:[52,148], hip:[96,152], elbowL:[66,152], handL:[86,154], elbowR:[66,152], handR:[86,154], kneeL:[102,114], footL:[106,76], kneeR:[102,114], footR:[106,76] }
+          { head:[34,144], shoulder:[52,146], hip:[96,150], elbowL:[66,150], handL:[86,152], elbowR:[66,150], handR:[86,152], kneeL:[132,148], footL:[168,146], kneeR:[132,148], footR:[168,146] },
+          { head:[34,144], shoulder:[52,146], hip:[96,150], elbowL:[66,150], handL:[86,152], elbowR:[66,150], handR:[86,152], kneeL:[102,114], footL:[106,76], kneeR:[102,114], footR:[106,76] }
         ]
       },
       flutter_kicks: {
         name: "Patadas de Rana (Flutter Kicks)",
-        muscles: "Abdomen Inferior · Resistencia Core",
-        tip: "Aletea las piernas rectas a pocos centímetros del suelo manteniendo la zona lumbar pegada.",
+        muscles: "Abdomen Inferior · Core",
+        tip: "Aletea piernas rectas cerca del suelo manteniendo la zona lumbar pegada.",
         poses: [
-          { head:[34,144], shoulder:[52,148], hip:[96,152], elbowL:[68,154], handL:[90,154], elbowR:[68,154], handR:[90,154], kneeL:[132,138], footL:[170,122], kneeR:[132,150], footR:[170,148] },
-          { head:[34,144], shoulder:[52,148], hip:[96,152], elbowL:[68,154], handL:[90,154], elbowR:[68,154], handR:[90,154], kneeL:[132,150], footL:[170,148], kneeR:[132,138], footR:[170,122] }
+          { head:[34,144], shoulder:[52,146], hip:[96,150], elbowL:[68,152], handL:[90,152], elbowR:[68,152], handR:[90,152], kneeL:[132,136], footL:[170,120], kneeR:[132,148], footR:[170,146] },
+          { head:[34,144], shoulder:[52,146], hip:[96,150], elbowL:[68,152], handL:[90,152], elbowR:[68,152], handR:[90,152], kneeL:[132,148], footL:[170,146], kneeR:[132,136], footR:[170,120] }
         ]
       },
       v_ups: {
         name: "Abdominales en V (V-Ups)",
-        muscles: "Abdomen Completo · Potencia Core",
-        tip: "Pliega torso y piernas extendidas simultáneamente intentando tocar los empeines.",
+        muscles: "Abdomen Completo · Potencia",
+        tip: "Pliega torso y piernas rectas a la vez buscando tocar los empeines arriba.",
         poses: [
-          { head:[38,144], shoulder:[56,148], hip:[98,152], elbowL:[34,144], handL:[16,144], elbowR:[34,146], handR:[16,146], kneeL:[134,150], footL:[172,148], kneeR:[134,150], footR:[172,148] },
-          { head:[74,94], shoulder:[82,114], hip:[98,150], elbowL:[98,100], handL:[118,86], elbowR:[100,102], handR:[120,88], kneeL:[114,116], footL:[128,84], kneeR:[114,116], footR:[128,84] }
+          { head:[38,144], shoulder:[56,146], hip:[98,150], elbowL:[34,144], handL:[16,144], elbowR:[34,146], handR:[16,146], kneeL:[134,148], footL:[172,146], kneeR:[134,148], footR:[172,146] },
+          { head:[74,94], shoulder:[82,114], hip:[98,148], elbowL:[98,100], handL:[118,86], elbowR:[100,102], handR:[120,88], kneeL:[114,116], footL:[128,84], kneeR:[114,116], footR:[128,84] }
         ]
       },
       plank: {
@@ -523,61 +674,61 @@
         muscles: "Core Profundo · Estabilidad",
         tip: "Aprieta abdomen y glúteos al máximo; empuja el suelo con los antebrazos.",
         poses: [
-          { head:[154,118], shoulder:[138,124], hip:[84,132], elbowL:[138,155], handL:[158,158], elbowR:[134,155], handR:[154,158], kneeL:[56,145], footL:[30,158], kneeR:[56,145], footR:[30,158] },
-          { head:[154,116], shoulder:[138,122], hip:[84,130], elbowL:[138,155], handL:[158,158], elbowR:[134,155], handR:[154,158], kneeL:[56,144], footL:[30,158], kneeR:[56,144], footR:[30,158] }
+          { head:[154,118], shoulder:[138,124], hip:[84,132], elbowL:[138,153], handL:[158,156], elbowR:[134,153], handR:[154,156], kneeL:[56,145], footL:[30,156], kneeR:[56,145], footR:[30,156] },
+          { head:[154,116], shoulder:[138,122], hip:[84,130], elbowL:[138,153], handL:[158,156], elbowR:[134,153], handR:[154,156], kneeL:[56,144], footL:[30,156], kneeR:[56,144], footR:[30,156] }
         ]
       },
       side_plank: {
         name: "Plancha Lateral",
         muscles: "Oblicuos · Cintura",
-        tip: "Cadera elevada formando línea recta de cabeza a tobillos; cambia de lado a mitad de serie.",
+        tip: "Cadera alta formando línea recta; cambia de lado a mitad de la serie.",
         poses: [
-          { head:[146,96], shoulder:[134,110], hip:[86,128], elbowL:[134,156], handL:[152,158], elbowR:[134,90], handR:[134,74], kneeL:[56,142], footL:[30,158], kneeR:[56,142], footR:[30,158] },
-          { head:[146,90], shoulder:[134,104], hip:[86,120], elbowL:[134,156], handL:[152,158], elbowR:[134,84], handR:[134,68], kneeL:[56,138], footL:[30,158], kneeR:[56,138], footR:[30,158] }
+          { head:[146,96], shoulder:[134,110], hip:[86,128], elbowL:[134,154], handL:[152,156], elbowR:[134,90], handR:[134,74], kneeL:[56,142], footL:[30,156], kneeR:[56,142], footR:[30,156] },
+          { head:[146,90], shoulder:[134,104], hip:[86,120], elbowL:[134,154], handL:[152,156], elbowR:[134,84], handR:[134,68], kneeL:[56,138], footL:[30,156], kneeR:[56,138], footR:[30,156] }
         ]
       },
       russian_twists: {
         name: "Giros Rusos",
         muscles: "Oblicuos · Core Rotacional",
-        tip: "Torso inclinado 45°, gira los hombros de lado a lado con control (sin solo mover los brazos).",
+        tip: "Torso inclinado 45°, gira los hombros lado a lado con el abdomen tenso.",
         poses: [
-          { head:[68,86], shoulder:[76,104], hip:[96,146], elbowL:[96,124], handL:[118,128], elbowR:[90,118], handR:[114,126], kneeL:[124,118], footL:[148,140], kneeR:[124,118], footR:[148,140] },
-          { head:[70,86], shoulder:[76,104], hip:[96,146], elbowL:[62,122], handL:[78,134], elbowR:[74,120], handR:[82,134], kneeL:[124,118], footL:[148,140], kneeR:[124,118], footR:[148,140] }
+          { head:[68,86], shoulder:[76,104], hip:[96,144], elbowL:[96,124], handL:[118,128], elbowR:[90,118], handR:[114,126], kneeL:[124,118], footL:[148,140], kneeR:[124,118], footR:[148,140] },
+          { head:[70,86], shoulder:[76,104], hip:[96,144], elbowL:[62,122], handL:[78,134], elbowR:[74,120], handR:[82,134], kneeL:[124,118], footL:[148,140], kneeR:[124,118], footR:[148,140] }
         ]
       },
       hollow_hold: {
         name: "Hollow Body Hold",
-        muscles: "Core Completo · Definición Abdominal",
-        tip: "Forma una media luna con el cuerpo; si la espalda baja se despega, sube un poco las piernas.",
+        muscles: "Core Completo · Definición",
+        tip: "Pega la zona lumbar al suelo; eleva piernas y hombros manteniendo la tensión.",
         poses: [
-          { head:[52,134], shoulder:[66,142], hip:[104,152], elbowL:[40,126], handL:[24,120], elbowR:[40,126], handR:[24,120], kneeL:[138,144], footL:[172,134], kneeR:[138,144], footR:[172,134] },
-          { head:[52,132], shoulder:[66,140], hip:[104,152], elbowL:[40,124], handL:[24,118], elbowR:[40,124], handR:[24,118], kneeL:[138,142], footL:[172,131], kneeR:[138,142], footR:[172,131] }
+          { head:[52,134], shoulder:[66,142], hip:[104,150], elbowL:[40,126], handL:[24,120], elbowR:[40,126], handR:[24,120], kneeL:[138,144], footL:[172,134], kneeR:[138,144], footR:[172,134] },
+          { head:[52,132], shoulder:[66,140], hip:[104,150], elbowL:[40,124], handL:[24,118], elbowR:[40,124], handR:[24,118], kneeL:[138,142], footL:[172,131], kneeR:[138,142], footR:[172,131] }
         ]
       },
       climbers: {
-        name: "Escaladores (Mountain Climbers)",
+        name: "Escaladores (Climbers)",
         muscles: "Abdomen · Hombros · Cardio",
-        tip: "Lleva las rodillas al pecho alternando rápido sin elevar la cadera por encima de los hombros.",
+        tip: "Lleva rodillas al pecho alternando rápido sin levantar la cadera.",
         poses: [
-          { head:[154,104], shoulder:[138,112], hip:[86,126], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[56,142], footL:[30,158], kneeR:[112,134], footR:[98,156] },
-          { head:[154,104], shoulder:[138,112], hip:[86,126], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[112,134], footL:[98,156], kneeR:[56,142], footR:[30,158] }
+          { head:[154,104], shoulder:[138,112], hip:[86,126], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[56,142], footL:[30,156], kneeR:[112,134], footR:[98,154] },
+          { head:[154,104], shoulder:[138,112], hip:[86,126], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[112,134], footL:[98,154], kneeR:[56,142], footR:[30,156] }
         ]
       },
       squats: {
         name: "Sentadillas Tácticas",
         muscles: "Piernas · Glúteos · Movilidad",
-        tip: "Pecho erguido, cadera atrás como sentándote; ideal para activar metabolismo sin impacto.",
+        tip: "Pecho erguido, cadera atrás; activa el metabolismo y equilibra la postura.",
         poses: [
-          { head:[100,36], shoulder:[100,54], hip:[100,98], elbowL:[82,68], handL:[80,88], elbowR:[118,68], handR:[120,88], kneeL:[90,128], footL:[86,158], kneeR:[110,128], footR:[114,158] },
-          { head:[94,68], shoulder:[90,86], hip:[78,124], elbowL:[112,88], handL:[132,86], elbowR:[116,90], handR:[136,88], kneeL:[112,124], footL:[96,158], kneeR:[118,126], footR:[102,158] }
+          { head:[100,36], shoulder:[100,54], hip:[100,98], elbowL:[82,68], handL:[80,88], elbowR:[118,68], handR:[120,88], kneeL:[90,128], footL:[86,156], kneeR:[110,128], footR:[114,156] },
+          { head:[94,68], shoulder:[90,86], hip:[78,124], elbowL:[112,88], handL:[132,86], elbowR:[116,90], handR:[136,88], kneeL:[112,124], footL:[96,156], kneeR:[118,126], footR:[102,156] }
         ]
       },
       burpees: {
         name: "Burpees Militares",
-        muscles: "Cuerpo Completo · Resistencia Táctica",
-        tip: "Baja a plancha firme (sin hundir la espalda), recoge piernas de un salto y extiéndete arriba.",
+        muscles: "Full Body · Resistencia Táctica",
+        tip: "Baja a plancha firme, recoge piernas de un salto y extiéndete arriba.",
         poses: [
-          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,158], elbowR:[134,135], handR:[134,158], kneeL:[56,143], footL:[30,158], kneeR:[56,143], footR:[30,158] },
+          { head:[154,104], shoulder:[138,112], hip:[84,128], elbowL:[138,135], handL:[138,156], elbowR:[134,135], handR:[134,156], kneeL:[56,143], footL:[30,156], kneeR:[56,143], footR:[30,156] },
           { head:[100,26], shoulder:[100,44], hip:[100,88], elbowL:[86,26], handL:[84,10], elbowR:[114,26], handR:[116,10], kneeL:[90,118], footL:[88,146], kneeR:[110,118], footR:[112,146] }
         ]
       }
@@ -599,14 +750,27 @@
       isRunning: false,
       timerId: null,
       animExerciseKey: "pushups",
-      soundEnabled: true
+      soundEnabled: true,
+      voiceEnabled: false,
+      activeTab: "workout",
+      weekFilter: "all",
+      wakeLock: null
     };
 
-    // DOM Elements
+    // DOM
     const onboardingSection = document.getElementById("onboardingSection");
     const appMainSection = document.getElementById("appMainSection");
+    const mobileBottomNav = document.getElementById("mobileBottomNav");
+    const tabWorkout = document.getElementById("tabWorkout");
+    const tabPlan = document.getElementById("tabPlan");
+    const tabProfile = document.getElementById("tabProfile");
+    const navTabBtns = document.querySelectorAll(".nav-tab-btn");
+
     const editProfileBtn = document.getElementById("editProfileBtn");
     const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundStateText = document.getElementById("soundStateText");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const voiceStateText = document.getElementById("voiceStateText");
     const headerCycleBadge = document.getElementById("headerCycleBadge");
     const profileForm = document.getElementById("profileForm");
     const formError = document.getElementById("formError");
@@ -619,24 +783,31 @@
     const progressText = document.getElementById("progressText");
     const progressBar = document.getElementById("progressBar");
 
+    const noWorkoutCard = document.getElementById("noWorkoutCard");
+    const goNextDayBtn = document.getElementById("goNextDayBtn");
+    const openMatrixFromEmptyBtn = document.getElementById("openMatrixFromEmptyBtn");
+
     const workoutPanel = document.getElementById("workoutPanel");
     const workoutDayBadge = document.getElementById("workoutDayBadge");
     const workoutFocusBadge = document.getElementById("workoutFocusBadge");
     const workoutTitle = document.getElementById("workoutTitle");
     const workoutSubtitle = document.getElementById("workoutSubtitle");
     const phaseBadge = document.getElementById("phaseBadge");
+    const exerciseStepBadge = document.getElementById("exerciseStepBadge");
     const roundCounter = document.getElementById("roundCounter");
     const exerciseNameDisplay = document.getElementById("exerciseNameDisplay");
     const exerciseMusclesDisplay = document.getElementById("exerciseMusclesDisplay");
     const exerciseTipDisplay = document.getElementById("exerciseTipDisplay");
     const timerDisplay = document.getElementById("timerDisplay");
     const timerRing = document.getElementById("timerRing");
+    const timerRingWrapper = document.getElementById("timerRingWrapper");
+    const timerStatusHint = document.getElementById("timerStatusHint");
     const toggleTimerBtn = document.getElementById("toggleTimerBtn");
     const nextStepBtn = document.getElementById("nextStepBtn");
     const completeDayBtn = document.getElementById("completeDayBtn");
-    const closeWorkoutBtn = document.getElementById("closeWorkoutBtn");
     const dayExerciseList = document.getElementById("dayExerciseList");
     const daysGrid = document.getElementById("daysGrid");
+    const weekFilterBtns = document.querySelectorAll(".week-filter-btn");
     const resetProgressBtn = document.getElementById("resetProgressBtn");
 
     const cycleCompleteModal = document.getElementById("cycleCompleteModal");
@@ -646,7 +817,26 @@
     const nextCycleFeedback = document.getElementById("nextCycleFeedback");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    // Audio Táctico
+    // Vibración háptica en móviles
+    function haptic(pattern = 18) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    // Wake Lock para evitar que el teléfono se apague entrenando
+    async function requestWakeLock() {
+      if ("wakeLock" in navigator) {
+        try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+      }
+    }
+    function releaseWakeLock() {
+      if (state.wakeLock) {
+        try { state.wakeLock.release(); state.wakeLock = null; } catch (e) {}
+      }
+    }
+
+    // Audio Táctico + Coach por Voz
     let audioCtx = null;
     function playBeep(freq = 660, duration = 0.12) {
       if (!state.soundEnabled) return;
@@ -666,7 +856,61 @@
       } catch (e) {}
     }
 
-    // MOTOR IA ADAPTATIVO POR BIOMETRÍA, HÁBITOS Y CICLOS PROGRESIVOS
+    function speakCue(text) {
+      if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "es-ES";
+        utter.rate = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // Confetti Táctico (Canvas ligero)
+    function triggerCelebrationFX() {
+      const canvas = document.getElementById("fxCanvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      const colors = ["#84cc16", "#a3e635", "#f59e0b", "#ecfccb", "#4d7c0f"];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -12 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach((p) => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38;
+          p.life -= 0.018;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        if (alive) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // MOTOR IA ADAPTATIVO
     function buildPlanFromProfile(profile, cycle = 1, feedback = "optimal") {
       const heightM = profile.height / 100;
       const bmi = profile.weight / (heightM * heightM);
@@ -682,7 +926,6 @@
       if (profile.age > 48) score -= 0.5;
       if (bmi >= 30) score -= 0.5;
 
-      // Progresión acumulada por ciclos completados
       const cycleBoost = (cycle - 1) * 0.9 + (feedback === "easy" ? 0.5 : feedback === "hard" ? -0.2 : 0.2);
       const effectiveScore = Math.max(1, score + cycleBoost);
 
@@ -719,7 +962,7 @@
       const rankTitle = RANKS[rankIndex];
 
       const postureNote = isSedentary
-        ? "Detectamos trabajo sedentario: inyectamos Extensiones Superman y Planchas Comando para corregir postura lumbar/torácica."
+        ? "Detectamos trabajo sedentario: inyectamos Extensiones Superman y Planchas Comando para corregir postura."
         : "Carga articular equilibrada acorde a tu movilidad diaria.";
 
       const cycleNote = cycle > 1
@@ -735,7 +978,6 @@
         const hardPush = tier === "elite" || tier === "advanced" || (tier === "intermediate" && week >= 2) || (tier === "beginner" && week >= 3);
 
         if (cycleMod === 0) {
-          // Día A: Empuje Superior (Pecho, Hombros, Tríceps)
           let exs = hardPush
             ? ["pushups", "pike_pushups", "wide_pushups", "diamond_pushups"]
             : ["knee_pushups", "pike_pushups", "tricep_dips", "pushups"];
@@ -743,7 +985,7 @@
             exs = ["explosive_pushups", "pike_pushups", "diamond_pushups", "commando_planks"];
           }
           return {
-            day: dayNum,
+            day: dayNum, week,
             focus: "Pecho · Hombros · Tríceps",
             title: tier === "elite" ? "Empuje Explosivo" : "Empuje Superior",
             exercises: exs,
@@ -754,7 +996,6 @@
         }
 
         if (cycleMod === 1) {
-          // Día B: Core, Abdomen y Espalda Postural
           let exs = tier === "beginner" && week === 1
             ? ["crunches", "plank", "leg_raises", isSedentary ? "superman" : "russian_twists"]
             : ["crunches", "leg_raises", "side_plank", isSedentary ? "superman" : "hollow_hold"];
@@ -762,8 +1003,8 @@
             exs = ["v_ups", "flutter_kicks", "hollow_hold", isSedentary ? "superman" : "side_plank"];
           }
           return {
-            day: dayNum,
-            focus: isSedentary ? "Abdomen · Core · Espalda Postural" : "Abdomen · Oblicuos · Core",
+            day: dayNum, week,
+            focus: isSedentary ? "Abdomen · Core · Postura" : "Abdomen · Oblicuos · Core",
             title: "Blindaje Abdominal",
             exercises: exs,
             rounds: week >= 3 && tier !== "beginner" ? Math.min(4, rounds + 1) : rounds,
@@ -773,7 +1014,6 @@
         }
 
         if (cycleMod === 2) {
-          // Día C: Acondicionamiento Metabólico / Brazos / Hombros (adaptado a objetivo)
           let exs;
           if (goal === "fatloss") {
             exs = tier === "beginner"
@@ -785,8 +1025,8 @@
               : ["shoulder_taps", "tricep_dips", "knee_pushups", "squats"];
           }
           return {
-            day: dayNum,
-            focus: goal === "fatloss" ? "Metabólico · Full Body · Brazos" : "Hombros · Brazos · Core Dinámico",
+            day: dayNum, week,
+            focus: goal === "fatloss" ? "Metabólico · Full Body" : "Hombros · Brazos · Core",
             title: goal === "fatloss" ? "Combate Metabólico" : "Definición Táctica",
             exercises: exs,
             rounds: week >= 3 && tier !== "beginner" ? Math.min(4, rounds + 1) : rounds,
@@ -795,10 +1035,9 @@
           };
         }
 
-        // Día D: Recuperación Activa y Estabilidad
         return {
-          day: dayNum,
-          focus: "Descanso Activo · Postura · Core",
+          day: dayNum, week,
+          focus: "Descanso Activo · Postura",
           title: "Recuperación Táctica",
           exercises: isSedentary ? ["superman", "plank", "side_plank"] : ["plank", "side_plank", "squats"],
           rounds: 3,
@@ -825,7 +1064,8 @@
           lastFeedback: state.lastFeedback,
           completedDays: state.completedDays,
           unlockedUpTo: state.unlockedUpTo,
-          soundEnabled: state.soundEnabled
+          soundEnabled: state.soundEnabled,
+          voiceEnabled: state.voiceEnabled
         }));
       } catch (e) {}
     }
@@ -842,10 +1082,27 @@
           state.completedDays = Array.isArray(parsed.completedDays) ? parsed.completedDays : [];
           state.unlockedUpTo = typeof parsed.unlockedUpTo === "number" ? parsed.unlockedUpTo : 1;
           state.soundEnabled = typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true;
+          state.voiceEnabled = typeof parsed.voiceEnabled === "boolean" ? parsed.voiceEnabled : false;
           return true;
         }
       } catch (e) {}
       return false;
+    }
+
+    function switchTab(tabName) {
+      haptic(10);
+      state.activeTab = tabName;
+      tabWorkout.classList.toggle("hidden", tabName !== "workout");
+      tabPlan.classList.toggle("hidden", tabName !== "plan");
+      tabProfile.classList.toggle("hidden", tabName !== "profile");
+
+      navTabBtns.forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "nav-tab-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#a3e635] bg-[#182419] border border-[#2c402e] transition"
+          : "nav-tab-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#7e9280] hover:text-[#cde0ce] transition";
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function applyProfileAndRender(profile, preserveProgress = false) {
@@ -864,38 +1121,45 @@
       summaryRank.textContent = `${planInfo.rankTitle} · Ciclo ${state.cycle}`;
       summaryBiometrics.textContent = `${profile.weight} kg · ${profile.height} cm · ${profile.age}a`;
       summaryLevel.textContent = planInfo.tierLabel;
-      summaryTempo.textContent = `${planInfo.baseWork}s / ${planInfo.baseRest}s · ≤18m`;
+      summaryTempo.textContent = `${planInfo.baseWork}s / ${planInfo.baseRest}s`;
       aiReasonBanner.textContent = planInfo.reason;
 
       onboardingSection.classList.add("hidden");
       appMainSection.classList.remove("hidden");
-      editProfileBtn.classList.remove("hidden");
+      mobileBottomNav.classList.remove("hidden");
 
-      renderSoundBtn();
+      renderAudioButtons();
       renderProgress();
       renderDaysGrid();
       openDay(Math.min(state.unlockedUpTo, 28));
+      switchTab("workout");
       saveState();
 
-      // Si ya terminó los 28 días de este ciclo, mostrar ascenso
       if (state.completedDays.length >= 28) {
         openCycleCompleteModal();
       }
     }
 
-    function renderSoundBtn() {
-      soundToggleBtn.textContent = state.soundEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+    function renderAudioButtons() {
+      soundStateText.textContent = state.soundEnabled ? "ON" : "OFF";
+      voiceStateText.textContent = state.voiceEnabled ? "ON" : "OFF";
+      voiceToggleBtn.classList.toggle("border-[#84cc16]/60", state.voiceEnabled);
+      voiceToggleBtn.classList.toggle("text-[#a3e635]", state.voiceEnabled);
     }
 
     function renderProgress() {
       const done = state.completedDays.length;
-      progressText.textContent = `${done} / 28 DÍAS`;
+      progressText.textContent = `${done} / 28`;
       progressBar.style.width = `${Math.round((done / 28) * 100)}%`;
     }
 
     function renderDaysGrid() {
       daysGrid.innerHTML = "";
-      state.daysPlan.forEach((d) => {
+      const filtered = state.weekFilter === "all"
+        ? state.daysPlan
+        : state.daysPlan.filter((d) => String(d.week) === state.weekFilter);
+
+      filtered.forEach((d) => {
         const isCompleted = state.completedDays.includes(d.day);
         const isUnlocked = d.day <= state.unlockedUpTo;
         const btn = document.createElement("button");
@@ -903,21 +1167,26 @@
         btn.disabled = !isUnlocked;
 
         let cardClass = "day-locked cursor-not-allowed";
-        if (isCompleted) cardClass = "day-completed cursor-pointer hover:brightness-110";
-        else if (isUnlocked) cardClass = "day-unlocked cursor-pointer hover:brightness-110";
+        if (isCompleted) cardClass = "day-completed cursor-pointer btn-press";
+        else if (isUnlocked) cardClass = "day-unlocked cursor-pointer btn-press";
 
         const isSelected = state.selectedDay && state.selectedDay.day === d.day;
-        const ringClass = isSelected ? "ring-2 ring-[#a3e635] ring-offset-2 ring-offset-[#0b0f0c]" : "";
+        const ringClass = isSelected ? "ring-2 ring-[#a3e635] ring-offset-2 ring-offset-[#090d0a]" : "";
 
-        btn.className = `${cardClass} ${ringClass} rounded-xl p-2.5 flex flex-col items-center justify-between text-center transition min-h-[104px]`;
+        btn.className = `${cardClass} ${ringClass} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center transition min-h-[96px]`;
         btn.innerHTML = `
-          <span class="font-mono-num text-[11px] font-bold text-[#8ca08e]">DÍA ${String(d.day).padStart(2, "0")}</span>
-          <span class="text-lg my-0.5">${isCompleted ? "✅" : isUnlocked ? "⚡" : "🔒"}</span>
+          <span class="font-mono-num text-[10px] font-bold text-[#8ca08e]">DÍA ${String(d.day).padStart(2, "0")}</span>
+          <span class="text-base my-0.5">${isCompleted ? "✅" : isUnlocked ? "⚡" : "🔒"}</span>
           <span class="text-[11px] font-bold leading-tight text-white line-clamp-2">${d.title}</span>
           <span class="font-mono-num text-[10px] text-[#84cc16]">${d.totalMinutes} min</span>
         `;
 
-        if (isUnlocked) btn.addEventListener("click", () => openDay(d.day));
+        if (isUnlocked) {
+          btn.addEventListener("click", () => {
+            openDay(d.day);
+            switchTab("workout");
+          });
+        }
         daysGrid.appendChild(btn);
       });
     }
@@ -929,6 +1198,9 @@
       }
       state.isRunning = false;
       toggleTimerBtn.textContent = "▶ Iniciar";
+      timerRingWrapper.classList.remove("ring-running", "ring-resting");
+      timerStatusHint.textContent = "En pausa · Toca Iniciar para continuar";
+      releaseWakeLock();
     }
 
     function openDay(dayNum) {
@@ -943,7 +1215,9 @@
       state.phaseDuration = dayObj.work;
       state.animExerciseKey = dayObj.exercises[0];
 
+      noWorkoutCard.classList.add("hidden");
       workoutPanel.classList.remove("hidden");
+      timerStatusHint.textContent = "Pulsa Iniciar cuando estés listo";
       renderWorkoutUI();
       renderDaysGrid();
     }
@@ -956,22 +1230,31 @@
       workoutFocusBadge.textContent = d.focus;
       workoutTitle.textContent = d.title;
       workoutSubtitle.textContent = `${d.rounds} Rondas · ${d.work}s ON / ${d.rest}s OFF · ${d.totalMinutes} min`;
-      roundCounter.textContent = `RONDA ${state.currentRound} / ${d.rounds}`;
+      roundCounter.textContent = `R${state.currentRound} / ${d.rounds}`;
+      exerciseStepBadge.textContent = `Ejercicio ${state.currentExerciseIdx + 1} / ${d.exercises.length}`;
 
       const exKey = d.exercises[state.currentExerciseIdx];
       const ex = EXERCISES[exKey];
 
       if (state.isRest) {
         phaseBadge.textContent = "DESCANSO";
-        phaseBadge.className = "px-2.5 py-0.5 rounded bg-[#f59e0b] text-[#090d09]";
+        phaseBadge.className = "font-mono-num text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#f59e0b] text-[#070a07]";
         timerRing.setAttribute("stroke", "#f59e0b");
-        exerciseNameDisplay.textContent = `Prepárate: ${ex.name}`;
+        if (state.isRunning) {
+          timerRingWrapper.classList.remove("ring-running");
+          timerRingWrapper.classList.add("ring-resting");
+        }
+        exerciseNameDisplay.textContent = `Sigue: ${ex.name}`;
         exerciseMusclesDisplay.textContent = ex.muscles;
-        exerciseTipDisplay.textContent = "Controla la respiración nasal y prepárate para la siguiente secuencia.";
+        exerciseTipDisplay.textContent = "Recupera el aliento por la nariz y prepárate para la siguiente postura.";
       } else {
         phaseBadge.textContent = "EJERCICIO";
-        phaseBadge.className = "px-2.5 py-0.5 rounded bg-[#84cc16] text-[#090d09]";
+        phaseBadge.className = "font-mono-num text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#84cc16] text-[#070a07]";
         timerRing.setAttribute("stroke", "#84cc16");
+        if (state.isRunning) {
+          timerRingWrapper.classList.remove("ring-resting");
+          timerRingWrapper.classList.add("ring-running");
+        }
         exerciseNameDisplay.textContent = ex.name;
         exerciseMusclesDisplay.textContent = ex.muscles;
         exerciseTipDisplay.textContent = ex.tip;
@@ -982,7 +1265,6 @@
       const secs = String(state.secondsLeft % 60).padStart(2, "0");
       timerDisplay.textContent = `${mins}:${secs}`;
 
-      // Actualizar anillo SVG (circunferencia 2*PI*52 = 326.73)
       const totalC = 326.73;
       const ratio = state.phaseDuration > 0 ? state.secondsLeft / state.phaseDuration : 0;
       timerRing.setAttribute("stroke-dashoffset", (totalC * (1 - ratio)).toFixed(2));
@@ -993,13 +1275,14 @@
         const active = idx === state.currentExerciseIdx;
         const row = document.createElement("button");
         row.type = "button";
-        row.className = `w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between border transition cursor-pointer ${
+        row.className = `btn-press w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between border transition cursor-pointer ${
           active
-            ? "bg-[#1e2d1f] border-[#84cc16] text-white"
-            : "bg-[#0e140f] border-[#222e24] text-[#97aa99] hover:border-[#394d3b]"
+            ? "bg-[#1a291b] border-[#84cc16] text-white"
+            : "bg-[#0a0f0b] border-[#1f2b20] text-[#8fa391]"
         }`;
-        row.innerHTML = `<span>${idx + 1}. ${item.name}</span><span class="font-mono-num text-[11px] text-[#84cc16]">${d.work}s</span>`;
+        row.innerHTML = `<span class="truncate pr-2">${idx + 1}. ${item.name}</span><span class="font-mono-num text-[11px] text-[#84cc16] shrink-0">${d.work}s</span>`;
         row.addEventListener("click", () => {
+          haptic(12);
           state.currentExerciseIdx = idx;
           state.isRest = false;
           state.secondsLeft = d.work;
@@ -1021,6 +1304,8 @@
           state.secondsLeft = d.rest;
           state.phaseDuration = d.rest;
           playBeep(520, 0.14);
+          haptic([30, 40, 30]);
+          speakCue(`Descanso. Siguiente ejercicio: ${EXERCISES[d.exercises[state.currentExerciseIdx]].name}`);
         } else if (state.currentRound < d.rounds) {
           state.currentRound += 1;
           state.currentExerciseIdx = 0;
@@ -1028,6 +1313,8 @@
           state.secondsLeft = d.rest;
           state.phaseDuration = d.rest;
           playBeep(520, 0.18);
+          haptic([40, 50, 40]);
+          speakCue(`Ronda ${state.currentRound}. Prepárate para ${EXERCISES[d.exercises[0]].name}`);
         } else {
           completeCurrentDay();
           return;
@@ -1036,7 +1323,9 @@
         state.isRest = false;
         state.secondsLeft = d.work;
         state.phaseDuration = d.work;
-        playBeep(800, 0.16);
+        playBeep(820, 0.18);
+        haptic(50);
+        speakCue(`Comienza ${EXERCISES[d.exercises[state.currentExerciseIdx]].name}`);
       }
       renderWorkoutUI();
     }
@@ -1044,16 +1333,28 @@
     function toggleTimer() {
       if (!state.selectedDay) return;
       if (state.isRunning) {
+        haptic(15);
         stopTimer();
         return;
       }
-      playBeep(760, 0.12);
+      haptic(30);
+      playBeep(780, 0.12);
+      requestWakeLock();
       state.isRunning = true;
       toggleTimerBtn.textContent = "⏸ Pausar";
+      timerStatusHint.textContent = state.isRest ? "Recuperación activa..." : "¡Mantén el ritmo militar!";
+      if (!state.isRest) {
+        speakCue(`Comienza ${EXERCISES[state.selectedDay.exercises[state.currentExerciseIdx]].name}`);
+      }
+      renderWorkoutUI();
+
       state.timerId = setInterval(() => {
         if (state.secondsLeft > 1) {
           state.secondsLeft -= 1;
-          if (state.secondsLeft <= 3) playBeep(440, 0.06);
+          if (state.secondsLeft <= 3) {
+            playBeep(440, 0.06);
+            haptic(12);
+          }
           renderWorkoutUI();
         } else {
           advanceStep();
@@ -1063,7 +1364,11 @@
 
     function completeCurrentDay() {
       stopTimer();
-      playBeep(920, 0.25);
+      playBeep(920, 0.28);
+      haptic([50, 60, 100]);
+      speakCue("Misión del día completada. Excelente trabajo.");
+      triggerCelebrationFX();
+
       const d = state.selectedDay;
       if (!d) return;
       if (!state.completedDays.includes(d.day)) {
@@ -1075,7 +1380,9 @@
       saveState();
       renderProgress();
       renderDaysGrid();
+
       workoutPanel.classList.add("hidden");
+      noWorkoutCard.classList.remove("hidden");
       state.selectedDay = null;
 
       if (state.completedDays.length >= 28) {
@@ -1095,7 +1402,7 @@
       cycleCompleteModal.classList.remove("flex");
     }
 
-    // Motor de animación SVG 60fps
+    // Animación SVG 60fps con easing sinusoidal suave + nodos articulares
     function lerp(a, b, t) { return a + (b - a) * t; }
     function setLine(id, p1, p2) {
       const el = document.getElementById(id);
@@ -1105,22 +1412,30 @@
       el.setAttribute("x2", p2[0].toFixed(1));
       el.setAttribute("y2", p2[1].toFixed(1));
     }
+    function setCircle(id, p) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute("cx", p[0].toFixed(1));
+      el.setAttribute("cy", p[1].toFixed(1));
+    }
+
     function animateFigure(now) {
       const ex = EXERCISES[state.animExerciseKey] || EXERCISES.pushups;
       const pA = ex.poses[0];
       const pB = ex.poses[1];
-      const t = (Math.sin((now / 1500) * Math.PI * 2) + 1) / 2;
+      const t = (Math.sin((now / 1450) * Math.PI * 2) + 1) / 2;
 
       const cur = {};
       Object.keys(pA).forEach((k) => {
         cur[k] = [lerp(pA[k][0], pB[k][0], t), lerp(pA[k][1], pB[k][1], t)];
       });
 
-      const headEl = document.getElementById("head");
-      if (headEl) {
-        headEl.setAttribute("cx", cur.head[0].toFixed(1));
-        headEl.setAttribute("cy", cur.head[1].toFixed(1));
-      }
+      setCircle("head", cur.head);
+      setCircle("j_shoulder", cur.shoulder);
+      setCircle("j_hip", cur.hip);
+      setCircle("j_elbowR", cur.elbowR);
+      setCircle("j_kneeR", cur.kneeR);
+
       setLine("torso", cur.shoulder, cur.hip);
       setLine("armL1", cur.shoulder, cur.elbowL);
       setLine("armL2", cur.elbowL, cur.handL);
@@ -1137,6 +1452,7 @@
     // Eventos
     profileForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      haptic(25);
       const weight = parseFloat(document.getElementById("inputWeight").value);
       const height = parseFloat(document.getElementById("inputHeight").value);
       const age = parseInt(document.getElementById("inputAge").value, 10);
@@ -1145,7 +1461,7 @@
       const goal = document.getElementById("inputGoal").value;
 
       if (!weight || weight < 35 || !height || height < 130 || !age || age < 14) {
-        formError.textContent = "Ingresa valores válidos de peso, estatura y edad.";
+        formError.textContent = "Ingresa valores válidos de peso, altura y edad.";
         formError.classList.remove("hidden");
         return;
       }
@@ -1157,6 +1473,7 @@
 
     nextCycleForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      haptic(35);
       const newWeight = parseFloat(nextCycleWeight.value);
       if (newWeight >= 35 && newWeight <= 230) {
         state.profile.weight = newWeight;
@@ -1164,10 +1481,35 @@
       state.lastFeedback = nextCycleFeedback.value;
       state.cycle += 1;
       closeCycleCompleteModal();
+      triggerCelebrationFX();
       applyProfileAndRender(state.profile, false);
     });
 
     closeModalBtn.addEventListener("click", closeCycleCompleteModal);
+
+    navTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    weekFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic(10);
+        state.weekFilter = btn.dataset.week;
+        weekFilterBtns.forEach((b) => {
+          const active = b.dataset.week === state.weekFilter;
+          b.className = active
+            ? "week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#84cc16] text-[#070a07] shrink-0"
+            : "week-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161f17] text-[#9eb2a0] border border-[#263527] shrink-0";
+        });
+        renderDaysGrid();
+      });
+    });
+
+    goNextDayBtn.addEventListener("click", () => {
+      haptic(20);
+      openDay(Math.min(state.unlockedUpTo, 28));
+    });
+    openMatrixFromEmptyBtn.addEventListener("click", () => switchTab("plan"));
 
     editProfileBtn.addEventListener("click", () => {
       stopTimer();
@@ -1180,25 +1522,29 @@
         document.getElementById("inputGoal").value = state.profile.goal || "definition";
       }
       appMainSection.classList.add("hidden");
+      mobileBottomNav.classList.add("hidden");
       onboardingSection.classList.remove("hidden");
     });
 
     soundToggleBtn.addEventListener("click", () => {
+      haptic(10);
       state.soundEnabled = !state.soundEnabled;
-      renderSoundBtn();
+      renderAudioButtons();
       saveState();
       if (state.soundEnabled) playBeep(720, 0.1);
     });
 
-    toggleTimerBtn.addEventListener("click", toggleTimer);
-    nextStepBtn.addEventListener("click", advanceStep);
-    completeDayBtn.addEventListener("click", completeCurrentDay);
-    closeWorkoutBtn.addEventListener("click", () => {
-      stopTimer();
-      workoutPanel.classList.add("hidden");
-      state.selectedDay = null;
-      renderDaysGrid();
+    voiceToggleBtn.addEventListener("click", () => {
+      haptic(10);
+      state.voiceEnabled = !state.voiceEnabled;
+      renderAudioButtons();
+      saveState();
+      if (state.voiceEnabled) speakCue("Coach de voz ARMYFIT activado");
     });
+
+    toggleTimerBtn.addEventListener("click", toggleTimer);
+    nextStepBtn.addEventListener("click", () => { haptic(15); advanceStep(); });
+    completeDayBtn.addEventListener("click", completeCurrentDay);
 
     resetProgressBtn.addEventListener("click", () => {
       stopTimer();
@@ -1208,6 +1554,7 @@
       renderProgress();
       renderDaysGrid();
       openDay(1);
+      switchTab("workout");
     });
 
     // Inicialización
@@ -1215,7 +1562,7 @@
     if (loadState() && state.profile) {
       applyProfileAndRender(state.profile, true);
     } else {
-      renderSoundBtn();
+      renderAudioButtons();
     }
   </script>
 </body>
